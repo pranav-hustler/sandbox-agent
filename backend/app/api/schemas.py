@@ -69,5 +69,7 @@ class HealthResponse(BaseModel):
 
     status: str
     docker_available: bool
+    sandbox_mode: str = "docker"
+    execution_backend: str = "docker_sandbox"
     llm_provider: str
     version: str = "0.1.0"

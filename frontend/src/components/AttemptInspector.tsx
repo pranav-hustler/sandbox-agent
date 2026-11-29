@@ -7,7 +7,8 @@ interface AttemptInspectorProps {
 
 export function AttemptInspector({ attempts }: AttemptInspectorProps) {
   const [selectedIdx, setSelectedIdx] = useState(0);
-  const [streamTab, setStreamTab] = useState<"stdout" | "stderr" | "tests">("stdout");
+  const [streamTab, setStreamTab] = useState<"stdout" | "stderr" | "code" | "tests">("stdout");
+  const [copied, setCopied] = useState(false);
 
   if (attempts.length === 0) {
     return null;
@@ -16,11 +17,17 @@ export function AttemptInspector({ attempts }: AttemptInspectorProps) {
   const idx = Math.min(selectedIdx, attempts.length - 1);
   const active = attempts[idx];
 
+  const handleCopyCode = async () => {
+    await navigator.clipboard.writeText(active.code);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+    <div className="rounded-2xl border border-slate-800/90 bg-slate-900/60 p-5 shadow-xl shadow-black/20">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-300">
-          Sandbox Output & Critic Notes
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+          Sandbox Execution &amp; Critic Inspector
         </h2>
         <div className="flex flex-wrap gap-1.5">
           {attempts.map((att, i) => (
@@ -34,9 +41,9 @@ export function AttemptInspector({ attempts }: AttemptInspectorProps) {
                   : "border-slate-700 bg-slate-950 text-slate-300 hover:border-slate-600"
               }`}
             >
-              <span>#{att.attempt}</span>
+              <span>Attempt #{att.attempt}</span>
               <span
-                className={`rounded px-1.5 py-0.2 text-[10px] font-semibold uppercase ${
+                className={`rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${
                   att.passed
                     ? "bg-emerald-500/20 text-emerald-300"
                     : "bg-rose-500/20 text-rose-300"
@@ -59,8 +66,8 @@ export function AttemptInspector({ attempts }: AttemptInspectorProps) {
         >
           {active.passed ? "Passed" : `Failed (${active.error_category})`}
         </span>
-        <span>Exit code: {active.exit_code}</span>
-        <span>Duration: {active.duration_ms.toFixed(1)} ms</span>
+        <span className="font-mono">Exit: {active.exit_code}</span>
+        <span className="font-mono">{active.duration_ms.toFixed(1)} ms</span>
         {active.timed_out && (
           <span className="rounded bg-amber-500/20 px-2 py-0.5 text-amber-300">Timed out</span>
         )}
@@ -77,7 +84,7 @@ export function AttemptInspector({ attempts }: AttemptInspectorProps) {
       </div>
 
       {active.ast_warnings.length > 0 && (
-        <div className="mb-3 rounded-lg border border-amber-500/30 bg-amber-950/30 p-2.5 text-xs text-amber-200">
+        <div className="mb-3 rounded-xl border border-amber-500/30 bg-amber-950/30 p-3 text-xs text-amber-200">
           <div className="mb-1 font-semibold">AST Static Pre-Check Warnings</div>
           <ul className="list-inside list-disc space-y-0.5">
             {active.ast_warnings.map((w, i) => (
@@ -90,32 +97,42 @@ export function AttemptInspector({ attempts }: AttemptInspectorProps) {
       )}
 
       {active.critic_notes && (
-        <div className="mb-3 rounded-lg border border-rose-500/30 bg-rose-950/30 p-2.5 text-xs text-rose-200">
-          <span className="font-semibold">Critic Analysis: </span>
+        <div className="mb-3 rounded-xl border border-rose-500/30 bg-rose-950/30 p-3 text-xs text-rose-200">
+          <span className="font-semibold text-rose-300">Critic Diagnosis: </span>
           {active.critic_notes}
         </div>
       )}
 
-      <div className="mb-2 flex gap-2 border-b border-slate-800 pb-2 text-xs">
-        {(["stdout", "stderr", "tests"] as const).map((tab) => (
-          <button
-            key={tab}
-            type="button"
-            onClick={() => setStreamTab(tab)}
-            className={`rounded px-2.5 py-1 font-mono uppercase ${
-              streamTab === tab
-                ? "bg-slate-800 text-white"
-                : "text-slate-400 hover:text-slate-200"
-            }`}
-          >
-            {tab}
-          </button>
-        ))}
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2 text-xs">
+        <div className="flex gap-1.5">
+          {(["stdout", "stderr", "code", "tests"] as const).map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setStreamTab(tab)}
+              className={`rounded-md px-2.5 py-1 font-mono uppercase transition ${
+                streamTab === tab
+                  ? "bg-slate-800 text-white"
+                  : "text-slate-400 hover:text-slate-200"
+              }`}
+            >
+              {tab}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={handleCopyCode}
+          className="rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1 font-mono text-[11px] text-slate-300 hover:border-slate-500"
+        >
+          {copied ? "Copied!" : "Copy solution.py"}
+        </button>
       </div>
 
-      <pre className="max-h-60 overflow-auto rounded-lg border border-slate-800 bg-slate-950 p-3 font-mono text-xs text-slate-200">
+      <pre className="max-h-72 overflow-auto rounded-xl border border-slate-800 bg-slate-950 p-3.5 font-mono text-xs leading-relaxed text-slate-200">
         {streamTab === "stdout" && (active.stdout || "(empty stdout)")}
         {streamTab === "stderr" && (active.stderr || "(empty stderr)")}
+        {streamTab === "code" && (active.code || "(no code)")}
         {streamTab === "tests" && (active.tests || "(no tests)")}
       </pre>
     </div>

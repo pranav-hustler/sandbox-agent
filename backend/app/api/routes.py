@@ -143,9 +143,18 @@ async def _persist_run(
 async def health_check(request: Request) -> HealthResponse:
     """Return API, Docker sandbox, and LLM provider readiness."""
     settings = request.app.state.settings
+    docker_ok = is_docker_available()
+    if docker_ok:
+        backend_kind = "docker_sandbox"
+    elif settings.sandbox_mode == "auto":
+        backend_kind = "isolated_subprocess"
+    else:
+        backend_kind = "unavailable"
     return HealthResponse(
         status="ok",
-        docker_available=is_docker_available(),
+        docker_available=docker_ok,
+        sandbox_mode=settings.sandbox_mode,
+        execution_backend=backend_kind,
         llm_provider=settings.llm_provider,
     )
 

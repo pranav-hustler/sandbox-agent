@@ -88,6 +88,7 @@ async def test_health_endpoint(api_client: httpx.AsyncClient) -> None:
     assert data["status"] == "ok"
     assert data["llm_provider"] == "fake"
     assert isinstance(data["docker_available"], bool)
+    assert data["execution_backend"] in {"docker_sandbox", "isolated_subprocess", "unavailable"}
 
 
 async def test_post_runs_streams_sse_and_persists_history(api_client: httpx.AsyncClient) -> None:

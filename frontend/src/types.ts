@@ -51,6 +51,8 @@ export interface RunDetail extends RunSummary {
 export interface HealthStatus {
   status: string;
   docker_available: boolean;
+  sandbox_mode?: string;
+  execution_backend?: "docker_sandbox" | "isolated_subprocess" | "unavailable";
   llm_provider: string;
   version: string;
 }
