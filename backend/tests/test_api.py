@@ -154,3 +154,29 @@ async def test_rate_limiter_enforces_429(tmp_path: Path) -> None:
             third = await client.get("/runs")
             assert third.status_code == 429
             assert "Retry-After" in third.headers
+
+
+async def test_unified_spa_static_serving(tmp_path: Path) -> None:
+    static_dir = tmp_path / "static"
+    assets_dir = static_dir / "assets"
+    assets_dir.mkdir(parents=True)
+    (static_dir / "index.html").write_text("<html><body>SandboxAgent UI</body></html>")
+    (assets_dir / "app.js").write_text("console.log('ok');")
+
+    settings = Settings(
+        llm_provider="fake",
+        database_url=f"sqlite+aiosqlite:///{tmp_path / 'spa.db'}",
+        static_dir=str(static_dir),
+    )
+    app = create_app(settings=settings, llm_client=FakeLLM(), sandbox_fn=_mock_sandbox)
+    async with app.router.lifespan_context(app):
+        transport = ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
+            root = await client.get("/")
+            assert root.status_code == 200
+            assert "SandboxAgent UI" in root.text
+            asset = await client.get("/assets/app.js")
+            assert asset.status_code == 200
+            health = await client.get("/health")
+            assert health.status_code == 200
+            assert (await client.get("/runs/unknown-id")).status_code == 404

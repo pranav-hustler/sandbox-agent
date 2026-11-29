@@ -4,9 +4,12 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
+from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.api.rate_limit import SlidingWindowRateLimiter
 from app.api.routes import router
@@ -63,6 +66,32 @@ def create_app(
     )
 
     application.include_router(router)
+
+    static_root = Path(cfg.static_dir) if cfg.static_dir else None
+    if static_root is not None and (static_root / "index.html").is_file():
+        assets_dir = static_root / "assets"
+        if assets_dir.is_dir():
+            application.mount(
+                "/assets",
+                StaticFiles(directory=str(assets_dir)),
+                name="assets",
+            )
+
+        index_file = static_root / "index.html"
+
+        @application.get("/", include_in_schema=False)
+        async def serve_spa_root() -> FileResponse:
+            return FileResponse(index_file)
+
+        @application.get("/{full_path:path}", include_in_schema=False)
+        async def serve_spa_fallback(full_path: str) -> FileResponse:
+            if full_path.startswith(("runs", "health", "docs", "openapi.json", "redoc")):
+                raise HTTPException(status_code=404, detail="Not found")
+            candidate = static_root / full_path
+            if candidate.is_file():
+                return FileResponse(candidate)
+            return FileResponse(index_file)
+
     return application
 
 

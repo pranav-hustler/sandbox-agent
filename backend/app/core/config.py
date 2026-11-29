@@ -35,6 +35,7 @@ class Settings(BaseSettings):
     rate_limit_requests: int = Field(default=30, ge=1)
     rate_limit_window_seconds: int = Field(default=60, ge=1)
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    static_dir: str = ""
 
 
 @lru_cache(maxsize=1)
