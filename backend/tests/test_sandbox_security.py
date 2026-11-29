@@ -43,10 +43,12 @@ def test_blocks_network_access_attempts() -> None:
 
 def test_contains_fork_bomb_with_pids_limit() -> None:
     code = (
-        "import os\n\n"
+        "import os\n"
+        "import time\n\n"
         "def fork_bomb() -> None:\n"
         "    while True:\n"
-        "        os.fork()\n"
+        "        if os.fork() == 0:\n"
+        "            time.sleep(2)\n"
     )
     tests = (
         "import pytest\n"
