@@ -160,15 +160,14 @@ export function WorkspacePage({ loadedRun, onRunCompleted }: WorkspacePageProps)
 
   return (
     <div className="space-y-5">
-      {/* Task Input Card */}
       <form
         onSubmit={handleSubmit}
-        className="rounded-2xl border border-slate-800/90 bg-slate-900/60 p-5 shadow-xl shadow-black/20"
+        className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
       >
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <label
             htmlFor="task-input"
-            className="text-xs font-semibold uppercase tracking-wider text-slate-300"
+            className="text-xs font-semibold uppercase tracking-wider text-slate-700"
           >
             Natural-Language Coding Task
           </label>
@@ -178,10 +177,10 @@ export function WorkspacePage({ loadedRun, onRunCompleted }: WorkspacePageProps)
                 key={preset.label}
                 type="button"
                 onClick={() => setTask(preset.prompt)}
-                className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
+                className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition ${
                   task === preset.prompt
-                    ? "border-indigo-500/60 bg-indigo-500/15 text-indigo-200"
-                    : "border-slate-800 bg-slate-950/80 text-slate-400 hover:border-slate-700 hover:text-slate-200"
+                    ? "border-slate-900 bg-slate-900 text-white"
+                    : "border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:text-slate-900"
                 }`}
               >
                 {preset.label}
@@ -196,7 +195,7 @@ export function WorkspacePage({ loadedRun, onRunCompleted }: WorkspacePageProps)
           value={task}
           onChange={(e) => setTask(e.target.value)}
           placeholder="Describe the Python function or module to generate, test, and verify..."
-          className="w-full rounded-xl border border-slate-700/80 bg-slate-950/90 p-3.5 text-sm text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500/40"
+          className="w-full rounded-lg border border-slate-300 bg-slate-50/50 p-3.5 text-sm text-slate-900 placeholder-slate-400 focus:border-slate-900 focus:bg-white focus:outline-none"
         />
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
@@ -204,7 +203,7 @@ export function WorkspacePage({ loadedRun, onRunCompleted }: WorkspacePageProps)
             {GUARDRAIL_BADGES.map((badge) => (
               <span
                 key={badge}
-                className="rounded-md border border-slate-800 bg-slate-950/80 px-2 py-0.5 font-mono text-[10px] text-slate-400"
+                className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[10px] text-slate-600"
               >
                 {badge}
               </span>
@@ -212,13 +211,13 @@ export function WorkspacePage({ loadedRun, onRunCompleted }: WorkspacePageProps)
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 text-xs text-slate-300">
+            <div className="flex items-center gap-2 text-xs text-slate-600">
               <label htmlFor="retries-select">Max Retries:</label>
               <select
                 id="retries-select"
                 value={maxRetries}
                 onChange={(e) => setMaxRetries(Number(e.target.value))}
-                className="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-slate-200"
+                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-slate-800"
               >
                 {[0, 1, 2, 3, 4, 5].map((n) => (
                   <option key={n} value={n}>
@@ -231,7 +230,7 @@ export function WorkspacePage({ loadedRun, onRunCompleted }: WorkspacePageProps)
             <button
               type="submit"
               disabled={isRunning || task.trim().length < 3}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 px-5 py-2 text-sm font-semibold text-white shadow-lg shadow-indigo-500/25 transition hover:from-indigo-500 hover:to-indigo-400 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isRunning ? "Running..." : "Run Agent"}
             </button>
@@ -240,46 +239,54 @@ export function WorkspacePage({ loadedRun, onRunCompleted }: WorkspacePageProps)
       </form>
 
       {error && (
-        <div className="rounded-xl border border-rose-500/40 bg-rose-950/40 p-3.5 text-sm text-rose-200">
+        <div className="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-800">
           {error}
         </div>
       )}
 
-      {/* KPI Metrics Row */}
       {(metrics || summary) && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-xl border border-slate-800/90 bg-slate-900/60 p-3.5">
-            <div className="text-[11px] uppercase tracking-wider text-slate-400">Status</div>
+          <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
+            <div className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+              Status
+            </div>
             <div
               className={`mt-1 text-base font-bold uppercase ${
                 finalStatus === "passed"
-                  ? "text-emerald-400"
+                  ? "text-emerald-600"
                   : finalStatus === "running"
-                    ? "text-indigo-300"
-                    : "text-rose-400"
+                    ? "text-sky-600"
+                    : "text-rose-600"
               }`}
             >
               {finalStatus || "ready"}
             </div>
           </div>
-          <div className="rounded-xl border border-slate-800/90 bg-slate-900/60 p-3.5">
-            <div className="text-[11px] uppercase tracking-wider text-slate-400">Attempts</div>
-            <div className="mt-1 font-mono text-base font-bold text-white">
-              {attempts.length} <span className="text-xs font-normal text-slate-500">/ {maxRetries + 1}</span>
+          <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
+            <div className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+              Attempts
+            </div>
+            <div className="mt-1 font-mono text-base font-bold text-slate-900">
+              {attempts.length}{" "}
+              <span className="text-xs font-normal text-slate-400">/ {maxRetries + 1}</span>
             </div>
           </div>
-          <div className="rounded-xl border border-slate-800/90 bg-slate-900/60 p-3.5">
-            <div className="text-[11px] uppercase tracking-wider text-slate-400">Tokens &amp; Cost</div>
-            <div className="mt-1 font-mono text-base font-bold text-white">
+          <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
+            <div className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+              Tokens &amp; Cost
+            </div>
+            <div className="mt-1 font-mono text-base font-bold text-slate-900">
               {(metrics?.tokens ?? 0).toLocaleString()}
-              <span className="ml-1.5 text-xs font-normal text-slate-400">
+              <span className="ml-1.5 text-xs font-normal text-slate-500">
                 (${(metrics?.cost ?? 0).toFixed(4)})
               </span>
             </div>
           </div>
-          <div className="rounded-xl border border-slate-800/90 bg-slate-900/60 p-3.5">
-            <div className="text-[11px] uppercase tracking-wider text-slate-400">Latency</div>
-            <div className="mt-1 font-mono text-base font-bold text-white">
+          <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
+            <div className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+              Latency
+            </div>
+            <div className="mt-1 font-mono text-base font-bold text-slate-900">
               {metrics?.durationMs ? `${metrics.durationMs.toFixed(0)} ms` : "—"}
             </div>
           </div>
@@ -290,12 +297,12 @@ export function WorkspacePage({ loadedRun, onRunCompleted }: WorkspacePageProps)
         <div
           className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border p-4 text-sm ${
             finalStatus === "passed"
-              ? "border-emerald-500/40 bg-emerald-950/25 text-emerald-200"
-              : "border-rose-500/40 bg-rose-950/25 text-rose-200"
+              ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+              : "border-rose-200 bg-rose-50 text-rose-900"
           }`}
         >
           <span>{summary}</span>
-          <span className="rounded-full bg-slate-950/80 px-3 py-0.5 font-mono text-xs font-semibold uppercase">
+          <span className="rounded-full border border-current/20 bg-white px-3 py-0.5 font-mono text-xs font-semibold uppercase">
             {finalStatus}
           </span>
         </div>

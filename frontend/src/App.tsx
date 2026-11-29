@@ -13,9 +13,9 @@ function renderSandboxPill(health: HealthStatus) {
     return (
       <span
         title="Ephemeral Docker containers with no network, 256MB RAM, read-only rootfs"
-        className="inline-flex items-center gap-1.5 text-emerald-300"
+        className="inline-flex items-center gap-1.5 font-medium text-emerald-700"
       >
-        <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
+        <span className="h-2 w-2 rounded-full bg-emerald-500" />
         Sandbox: Docker
       </span>
     );
@@ -24,16 +24,16 @@ function renderSandboxPill(health: HealthStatus) {
     return (
       <span
         title="Running isolated pytest subprocesses on cloud PaaS (full Docker container isolation active in Docker Compose & CI)"
-        className="inline-flex items-center gap-1.5 text-cyan-300"
+        className="inline-flex items-center gap-1.5 font-medium text-teal-700"
       >
-        <span className="h-2 w-2 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.8)]" />
+        <span className="h-2 w-2 rounded-full bg-teal-500" />
         Sandbox: Isolated Runner
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 text-amber-300">
-      <span className="h-2 w-2 rounded-full bg-amber-400" />
+    <span className="inline-flex items-center gap-1.5 font-medium text-amber-700">
+      <span className="h-2 w-2 rounded-full bg-amber-500" />
       Sandbox: Unavailable
     </span>
   );
@@ -70,23 +70,23 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 selection:bg-indigo-500/30">
-      <div className="pointer-events-none fixed inset-x-0 top-0 h-80 bg-[radial-gradient(ellipse_at_top,_rgba(79,70,229,0.18),_rgba(15,23,42,0)_70%)]" />
-
-      <header className="sticky top-0 z-20 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md">
+    <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-slate-900 selection:text-white">
+      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 font-mono text-sm font-bold text-white shadow-lg shadow-indigo-500/25">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 font-mono text-sm font-bold text-white">
               SA
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-base font-bold tracking-tight text-white">SandboxAgent</h1>
-                <span className="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-indigo-300">
+                <h1 className="text-base font-bold tracking-tight text-slate-900">
+                  SandboxAgent
+                </h1>
+                <span className="rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-600">
                   LangGraph
                 </span>
               </div>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500">
                 Autonomous Self-Correcting Coding &amp; Verification Sandbox
               </p>
             </div>
@@ -94,23 +94,23 @@ export function App() {
 
           <div className="flex items-center gap-3">
             {health && (
-              <div className="hidden items-center gap-2.5 rounded-full border border-slate-800 bg-slate-900/90 px-3.5 py-1.5 text-xs sm:flex">
+              <div className="hidden items-center gap-2.5 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs sm:flex">
                 {renderSandboxPill(health)}
-                <span className="text-slate-700">|</span>
-                <span className="font-mono text-slate-300">
+                <span className="text-slate-300">|</span>
+                <span className="font-mono text-slate-600">
                   {health.llm_provider === "fake" ? "FakeLLM (Demo)" : health.llm_provider}
                 </span>
               </div>
             )}
 
-            <nav className="flex rounded-xl border border-slate-800 bg-slate-900/90 p-1 text-xs">
+            <nav className="flex rounded-lg border border-slate-200 bg-slate-100 p-1 text-xs">
               <button
                 type="button"
                 onClick={() => setPage("workspace")}
-                className={`rounded-lg px-3.5 py-1.5 font-medium transition ${
+                className={`rounded-md px-3.5 py-1.5 font-medium transition ${
                   page === "workspace"
-                    ? "bg-indigo-600 text-white shadow-sm shadow-indigo-500/30"
-                    : "text-slate-400 hover:text-slate-200"
+                    ? "bg-white text-slate-900 shadow-sm"
+                    : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 Workspace
@@ -121,10 +121,10 @@ export function App() {
                   setPage("history");
                   loadRuns();
                 }}
-                className={`rounded-lg px-3.5 py-1.5 font-medium transition ${
+                className={`rounded-md px-3.5 py-1.5 font-medium transition ${
                   page === "history"
-                    ? "bg-indigo-600 text-white shadow-sm shadow-indigo-500/30"
-                    : "text-slate-400 hover:text-slate-200"
+                    ? "bg-white text-slate-900 shadow-sm"
+                    : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 History ({runs.length})
@@ -134,7 +134,7 @@ export function App() {
         </div>
       </header>
 
-      <main className="relative mx-auto max-w-6xl px-4 py-6">
+      <main className="mx-auto max-w-6xl px-4 py-6">
         {page === "workspace" ? (
           <WorkspacePage loadedRun={loadedRun} onRunCompleted={loadRuns} />
         ) : (

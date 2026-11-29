@@ -121,9 +121,9 @@ export function CodeDiffViewer({ attempts }: CodeDiffViewerProps) {
   }
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
+    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-300">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-700">
           Side-by-Side Code Diff
         </h2>
         {attempts.length > 1 ? (
@@ -131,7 +131,7 @@ export function CodeDiffViewer({ attempts }: CodeDiffViewerProps) {
             <select
               value={safeLeftIdx}
               onChange={(e) => setLeftIdx(Number(e.target.value))}
-              className="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-200"
+              className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-slate-800"
             >
               {attempts.map((att, idx) => (
                 <option key={att.attempt} value={idx}>
@@ -139,11 +139,11 @@ export function CodeDiffViewer({ attempts }: CodeDiffViewerProps) {
                 </option>
               ))}
             </select>
-            <span className="text-slate-500">vs</span>
+            <span className="text-slate-400">vs</span>
             <select
               value={safeRightIdx}
               onChange={(e) => setRightIdx(Number(e.target.value))}
-              className="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-200"
+              className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-slate-800"
             >
               {attempts.map((att, idx) => (
                 <option key={att.attempt} value={idx}>
@@ -157,8 +157,8 @@ export function CodeDiffViewer({ attempts }: CodeDiffViewerProps) {
         )}
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-slate-800 bg-slate-950 font-mono text-xs">
-        <div className="grid grid-cols-2 border-b border-slate-800 bg-slate-900/80 px-3 py-1.5 text-slate-400">
+      <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white font-mono text-xs">
+        <div className="grid grid-cols-2 border-b border-slate-200 bg-slate-50 px-3 py-1.5 font-semibold text-slate-600">
           <span>Attempt #{leftAttempt.attempt}</span>
           <span>Attempt #{rightAttempt.attempt}</span>
         </div>
@@ -166,22 +166,22 @@ export function CodeDiffViewer({ attempts }: CodeDiffViewerProps) {
           {diffRows.map((row, idx) => {
             const leftBg =
               row.kind === "removed" || row.kind === "changed"
-                ? "bg-rose-950/50 text-rose-200"
-                : "text-slate-300";
+                ? "bg-rose-50 text-rose-900"
+                : "text-slate-700";
             const rightBg =
               row.kind === "added" || row.kind === "changed"
-                ? "bg-emerald-950/50 text-emerald-200"
-                : "text-slate-300";
+                ? "bg-emerald-50 text-emerald-900"
+                : "text-slate-700";
             return (
-              <div key={idx} className="grid grid-cols-2 border-b border-slate-900/60">
+              <div key={idx} className="grid grid-cols-2 border-b border-slate-100">
                 <div className={`flex gap-2 px-2 py-0.5 ${leftBg}`}>
-                  <span className="w-7 shrink-0 select-none text-right text-slate-600">
+                  <span className="w-7 shrink-0 select-none text-right text-slate-400">
                     {row.leftNum ?? ""}
                   </span>
                   <pre className="whitespace-pre-wrap break-all">{row.leftText}</pre>
                 </div>
-                <div className={`flex gap-2 border-l border-slate-800/80 px-2 py-0.5 ${rightBg}`}>
-                  <span className="w-7 shrink-0 select-none text-right text-slate-600">
+                <div className={`flex gap-2 border-l border-slate-200 px-2 py-0.5 ${rightBg}`}>
+                  <span className="w-7 shrink-0 select-none text-right text-slate-400">
                     {row.rightNum ?? ""}
                   </span>
                   <pre className="whitespace-pre-wrap break-all">{row.rightText}</pre>
