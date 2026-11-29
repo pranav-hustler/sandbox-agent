@@ -1,6 +1,13 @@
 # SandboxAgent
 
+[![CI](https://github.com/pranav-hustler/sandbox-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/pranav-hustler/sandbox-agent/actions/workflows/ci.yml)
+
 An autonomous, observable coding agent that plans tasks, generates Python code and `pytest` suites, executes untrusted code inside an ephemeral locked-down Docker sandbox, and self-corrects from execution tracebacks with loop detection and token/cost budgets.
+
+- **Live Demo (Unified App & API)**: https://backend-production-c5052f51.up.railway.app
+- **API Docs (Swagger UI)**: https://backend-production-c5052f51.up.railway.app/docs
+
+> Note: The hosted Railway demo runs with `LLM_PROVIDER=fake` and `SANDBOX_MODE=auto` (isolated subprocess execution because Railway containers do not expose a Docker daemon socket). Full ephemeral Docker container isolation runs via `docker compose up --build` and in GitHub Actions CI.
 
 ---
 
