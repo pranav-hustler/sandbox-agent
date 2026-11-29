@@ -32,7 +32,7 @@ jobs:
 
       - name: Run unit and API tests
         working-directory: backend
-        run: pytest -v
+        run: pytest -v --ignore=tests/test_sandbox_security.py
 
       - name: Run 5-task FakeLLM smoke evaluation
         run: python evals/run_eval.py --smoke --no-hf --sandbox inprocess --output-dir /tmp/smoke-eval
@@ -66,6 +66,7 @@ jobs:
         run: |
           docker build -t sandbox-agent-runner:latest -f backend/app/sandbox/Dockerfile.sandbox backend
           docker build -t sandbox-agent-backend:latest backend
+          docker build -t sandbox-agent:latest .
 
       - name: Run live Docker security test suite
         working-directory: backend
