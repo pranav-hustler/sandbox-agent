@@ -168,6 +168,8 @@ class DockerSandboxRunner:
 
     def _container_kwargs(self, timeout: int) -> dict[str, Any]:
         """Build hardened container creation kwargs."""
+        uid, _, gid = self.config.user.partition(":")
+        uid_gid_opts = f",uid={uid},gid={gid or uid}" if uid.isdigit() else ""
         return {
             "image": self.config.image,
             "command": ["sleep", str(timeout + 5)],
@@ -178,7 +180,9 @@ class DockerSandboxRunner:
             "nano_cpus": self.config.nano_cpus,
             "pids_limit": self.config.pids_limit,
             "read_only": True,
-            "tmpfs": {"/workspace": f"rw,nosuid,nodev,noexec,size={self.config.tmpfs_size}"},
+            "tmpfs": {
+                "/workspace": f"rw,nosuid,nodev,noexec,size={self.config.tmpfs_size}{uid_gid_opts}"
+            },
             "user": self.config.user,
             "cap_drop": ["ALL"],
             "security_opt": ["no-new-privileges:true"],
@@ -293,7 +297,11 @@ class DockerSandboxRunner:
         )
         exit_code = int(getattr(res, "exit_code", 0) or 0)
         if exit_code != 0:
-            raise DockerException(f"Failed to inject sandbox workspace files (exit {exit_code})")
+            out, err = DockerSandboxRunner._extract_demuxed_output(res)
+            detail = (err or out).strip()
+            raise DockerException(
+                f"Failed to inject sandbox workspace files (exit {exit_code}): {detail}"
+            )
 
     def _exec_with_timeout(self, container: Any, timeout: int) -> tuple[Any | None, bool]:
         """Run pytest inside the container and enforce a hard wall-clock timeout."""

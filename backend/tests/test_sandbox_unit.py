@@ -65,7 +65,9 @@ def test_container_created_with_hardened_security_controls() -> None:
     assert create_kwargs["nano_cpus"] == 500_000_000
     assert create_kwargs["pids_limit"] == 64
     assert create_kwargs["read_only"] is True
-    assert create_kwargs["tmpfs"] == {"/workspace": "rw,nosuid,nodev,noexec,size=64m"}
+    assert create_kwargs["tmpfs"] == {
+        "/workspace": "rw,nosuid,nodev,noexec,size=64m,uid=1000,gid=1000"
+    }
     assert create_kwargs["user"] == "1000:1000"
     assert create_kwargs["cap_drop"] == ["ALL"]
     assert create_kwargs["security_opt"] == ["no-new-privileges:true"]
