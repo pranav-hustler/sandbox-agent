@@ -1,0 +1,44 @@
+services:
+  sandbox-image:
+    image: sandbox-agent-runner:latest
+    build:
+      context: ./backend
+      dockerfile: app/sandbox/Dockerfile.sandbox
+    command: ["python", "-c", "print('Sandbox runner image ready')"]
+    restart: "no"
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    depends_on:
+      sandbox-image:
+        condition: service_completed_successfully
+    ports:
+      - "8000:8000"
+    environment:
+      LLM_PROVIDER: ${LLM_PROVIDER:-fake}
+      LLM_MODEL: ${LLM_MODEL:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      MAX_RETRIES: ${MAX_RETRIES:-4}
+      SANDBOX_TIMEOUT: ${SANDBOX_TIMEOUT:-10}
+      SANDBOX_IMAGE: sandbox-agent-runner:latest
+      DATABASE_URL: sqlite+aiosqlite:////data/sandbox_agent.db
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - sandbox_data:/data
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
+
+volumes:
+  sandbox_data:
