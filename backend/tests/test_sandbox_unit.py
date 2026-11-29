@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import io
 import tarfile
 import time
@@ -25,12 +26,11 @@ def _make_mock_client(
     container = MagicMock()
     captured: dict[str, Any] = {}
 
-    def _put_archive(path: str, data: bytes) -> bool:
-        captured["archive_path"] = path
-        captured["archive_bytes"] = data
-        return True
-
     def _exec_run(**kwargs: Any) -> SimpleNamespace:
+        env = kwargs.get("environment") or {}
+        if "SANDBOX_TAR_B64" in env:
+            captured["archive_bytes"] = base64.b64decode(env["SANDBOX_TAR_B64"])
+            return SimpleNamespace(exit_code=0, output=(b"", b""))
         if exec_delay > 0:
             time.sleep(exec_delay)
         if exec_side_effect is not None:
@@ -38,7 +38,6 @@ def _make_mock_client(
         captured["exec_kwargs"] = kwargs
         return SimpleNamespace(exit_code=exit_code, output=(stdout, stderr))
 
-    container.put_archive.side_effect = _put_archive
     container.exec_run.side_effect = _exec_run
     container.captured = captured
 
@@ -83,7 +82,6 @@ def test_code_and_tests_injected_via_tar_stream() -> None:
 
     run(code, tests, client=client)
 
-    assert container.captured["archive_path"] == "/workspace"
     tar_bytes: bytes = container.captured["archive_bytes"]
     with tarfile.open(fileobj=io.BytesIO(tar_bytes), mode="r") as tar:
         names = set(tar.getnames())

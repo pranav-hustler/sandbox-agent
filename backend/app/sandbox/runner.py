@@ -8,6 +8,7 @@ hard timeout enforcement, and bounded output truncation.
 
 from __future__ import annotations
 
+import base64
 import contextlib
 import io
 import logging
@@ -214,7 +215,7 @@ class DockerSandboxRunner:
             container.start()
 
             tar_bytes = _build_tar_stream({"solution.py": code, "test_solution.py": tests})
-            container.put_archive("/workspace", tar_bytes)
+            self._inject_tar_into_workspace(container, tar_bytes)
 
             exec_result, timed_out = self._exec_with_timeout(container, effective_timeout)
             duration_ms = round((time.monotonic() - started) * 1000.0, 2)
@@ -274,6 +275,25 @@ class DockerSandboxRunner:
         finally:
             if container is not None:
                 self._cleanup_container(container)
+
+    @staticmethod
+    def _inject_tar_into_workspace(container: Any, tar_bytes: bytes) -> None:
+        """Unpack an in-memory tar archive into /workspace tmpfs with read-only rootfs."""
+        b64_tar = base64.b64encode(tar_bytes).decode("ascii")
+        extract_script = (
+            "import base64, io, os, tarfile; "
+            "data = base64.b64decode(os.environ['SANDBOX_TAR_B64']); "
+            "tarfile.open(fileobj=io.BytesIO(data), mode='r').extractall('/workspace')"
+        )
+        res = container.exec_run(
+            cmd=["python", "-c", extract_script],
+            workdir="/workspace",
+            environment={"SANDBOX_TAR_B64": b64_tar},
+            demux=True,
+        )
+        exit_code = int(getattr(res, "exit_code", 0) or 0)
+        if exit_code != 0:
+            raise DockerException(f"Failed to inject sandbox workspace files (exit {exit_code})")
 
     def _exec_with_timeout(self, container: Any, timeout: int) -> tuple[Any | None, bool]:
         """Run pytest inside the container and enforce a hard wall-clock timeout."""
