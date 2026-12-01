@@ -121,9 +121,9 @@ export function CodeDiffViewer({ attempts }: CodeDiffViewerProps) {
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div className="rounded-2xl border border-zinc-800/90 bg-zinc-900/75 p-5 shadow-2xl shadow-black/40 backdrop-blur-md ring-1 ring-inset ring-white/[0.04]">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-700">
+        <h2 className="font-display text-xs font-semibold uppercase tracking-wider text-zinc-200">
           Side-by-Side Code Diff
         </h2>
         {attempts.length > 1 ? (
@@ -131,7 +131,7 @@ export function CodeDiffViewer({ attempts }: CodeDiffViewerProps) {
             <select
               value={safeLeftIdx}
               onChange={(e) => setLeftIdx(Number(e.target.value))}
-              className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-slate-800"
+              className="rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1 text-zinc-200"
             >
               {attempts.map((att, idx) => (
                 <option key={att.attempt} value={idx}>
@@ -139,11 +139,11 @@ export function CodeDiffViewer({ attempts }: CodeDiffViewerProps) {
                 </option>
               ))}
             </select>
-            <span className="text-slate-400">vs</span>
+            <span className="text-zinc-500">vs</span>
             <select
               value={safeRightIdx}
               onChange={(e) => setRightIdx(Number(e.target.value))}
-              className="rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-slate-800"
+              className="rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1 text-zinc-200"
             >
               {attempts.map((att, idx) => (
                 <option key={att.attempt} value={idx}>
@@ -153,12 +153,12 @@ export function CodeDiffViewer({ attempts }: CodeDiffViewerProps) {
             </select>
           </div>
         ) : (
-          <span className="text-xs text-slate-500">Single attempt (Attempt #1)</span>
+          <span className="text-xs text-zinc-500">Single attempt (Attempt #1)</span>
         )}
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white font-mono text-xs">
-        <div className="grid grid-cols-2 border-b border-slate-200 bg-slate-50 px-3 py-1.5 font-semibold text-slate-600">
+      <div className="overflow-x-auto rounded-xl border border-zinc-800 bg-[#070709] font-mono text-xs">
+        <div className="grid grid-cols-2 border-b border-zinc-800 bg-zinc-950/90 px-3 py-2 font-semibold text-zinc-400">
           <span>Attempt #{leftAttempt.attempt}</span>
           <span>Attempt #{rightAttempt.attempt}</span>
         </div>
@@ -166,22 +166,22 @@ export function CodeDiffViewer({ attempts }: CodeDiffViewerProps) {
           {diffRows.map((row, idx) => {
             const leftBg =
               row.kind === "removed" || row.kind === "changed"
-                ? "bg-rose-50 text-rose-900"
-                : "text-slate-700";
+                ? "bg-rose-500/15 text-rose-200"
+                : "text-zinc-300";
             const rightBg =
               row.kind === "added" || row.kind === "changed"
-                ? "bg-emerald-50 text-emerald-900"
-                : "text-slate-700";
+                ? "bg-emerald-500/15 text-emerald-200"
+                : "text-zinc-300";
             return (
-              <div key={idx} className="grid grid-cols-2 border-b border-slate-100">
-                <div className={`flex gap-2 px-2 py-0.5 ${leftBg}`}>
-                  <span className="w-7 shrink-0 select-none text-right text-slate-400">
+              <div key={idx} className="grid grid-cols-2 border-b border-zinc-900/80">
+                <div className={`flex gap-2 px-2.5 py-0.5 ${leftBg}`}>
+                  <span className="w-7 shrink-0 select-none text-right text-zinc-600">
                     {row.leftNum ?? ""}
                   </span>
                   <pre className="whitespace-pre-wrap break-all">{row.leftText}</pre>
                 </div>
-                <div className={`flex gap-2 border-l border-slate-200 px-2 py-0.5 ${rightBg}`}>
-                  <span className="w-7 shrink-0 select-none text-right text-slate-400">
+                <div className={`flex gap-2 border-l border-zinc-800/80 px-2.5 py-0.5 ${rightBg}`}>
+                  <span className="w-7 shrink-0 select-none text-right text-zinc-600">
                     {row.rightNum ?? ""}
                   </span>
                   <pre className="whitespace-pre-wrap break-all">{row.rightText}</pre>
